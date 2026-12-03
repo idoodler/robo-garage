@@ -14,6 +14,7 @@ ESP32 + ESPHome + Home Assistant: motorised door, light barrier, reed contacts, 
 | ESPHome config | – | checked with ESPHome 2026.11.0b4 (needs 2026.11 for the LED current limit). Set in HA without reflashing: beam type, actuator type (with / without built-in limit switches), open / close time, motor current threshold, stall current; "Door motor fault" when a move draws no current. Light barrier: retroreflective NPN sensor (E3Z-R61 type, Light-ON) + reflector on the BEAM clamp, blue wire on TX− so the self-test can switch it off (no PCB change). Line LED: SK6812 RGBW 144/m, 72 LEDs, ESPHome current limit 1.4 A (of the 1.5 A LED output) with full colour depth, colours change at once, all effects follow the colour and brightness set in HA |
 | Simulator | v5.7 | door open slider for all 4 door types, printed door parts (doors v2.2) in 3D + side view, door downloads, retroreflective light barrier with its reflector, Line LED with 72 SK6812 RGBW LEDs; three.js and JSZip ship with the page (`simulator/vendor`, no CDN) |
 | Doors | v2.2 | Printed parts for all 4 door types (lift door, flap out, up & over, parallel lift), no supports. Up & over + parallel lift: print-in-place modules with hourglass joints and hollow pins, skeleton plates and arms checked by 3D FE as printed (`check_strength.py`): 12 % less filament than v2.1 (both module pairs together), the most loaded spot down from 1.35 to 0.87 of its allowable at a 100 N stall (calculated), checked over the whole travel (joint gap 0.45 mm, up & over peg in its track 0.4 mm, other gaps ≥ 1 mm). Parallel lift parks 23 mm out (40 mm max) |
+| Build plan | v3 | IKEA-style PDF build plan (PARKERA = IKEA METOD 60 × 60 × 80 + plywood / MDF parts), one per door type, English + German: parts and hardware lists, cut list, cutting diagrams, every part with its holes, 19 assembly steps |
 
 ## Folders
 
@@ -27,6 +28,7 @@ ESP32 + ESPHome + Home Assistant: motorised door, light barrier, reed contacts, 
 | `case/` | 3D-printed case: OpenSCAD source, STL files, pictures, print guide |
 | `doors/` | Printed door parts for all 4 door types: OpenSCAD source, STL files, check scripts, print + assembly guide (`doors/README.md`) |
 | `simulator/` | Simulator web page: `robo-garage.html` (source) → `build_page.py` → `index.html` |
+| `build-plan/` | Build plan PDFs for all 4 door types, English (`en/`) + German (`de/`), and the Python script that draws them (`build-plan/README.md`) |
 
 ## Build
 
@@ -45,6 +47,7 @@ Locally: run from the repo root. Tested with KiCad 7.0.11 (Python `pcbnew`), Pyt
 | Doors: motion, gap and overhang checks | `python3 doors/check_parallel.py`, `python3 doors/check_upover.py`, `python3 doors/check_simple.py` |
 | Doors: strength (joint loads + 3D FE as printed, about 6 min on 32 cores, up to 48 GB; `--jobs=1` for less) | `python3 doors/check_strength.py` (misuse case: `--yank`) |
 | Simulator page | `python3 simulator/build_files.py` (downloads, pictures, case + door GLB) then `python3 simulator/build_page.py` |
+| Build plan PDFs (English + German) | `python3 build-plan/make_plan.py` |
 | Flash ESP32 | `esphome run esphome/robo-garage-pcb.yaml` |
 
 | Tool | Needed for |
@@ -55,6 +58,7 @@ Locally: run from the repo root. Tested with KiCad 7.0.11 (Python `pcbnew`), Pyt
 | `openscad`, font DejaVu Sans | `case/build.sh`, `doors/build.sh`, `simulator/build_files.py` |
 | Python packages `trimesh`, `rtree`, `shapely`, `numpy`; `xvfb-run` for `render.py`; `scipy`, `pyamg` for `check_strength.py`; `matplotlib` for `paper_template.py` (run by `doors/build.sh`) | `doors/check_*.py`, `doors/render.py`, `doors/paper_template.py` |
 | Python packages `Pillow`, `trimesh`, `numpy`, `shapely`, `fast-simplification` | `simulator/build_files.py` |
+| Python packages `reportlab`, `numpy`, `Pillow`, `shapely`; font DejaVu Sans; `pdftoppm` (poppler-utils, German pages) | `build-plan/make_plan.py` |
 | Java, `xvfb-run`, `pcb/tools/freerouting-1.9.0.jar` ([Freerouting releases](https://github.com/freerouting/freerouting/releases)) | `pipeline.sh` only |
 
 Moved a part in `parts.py`? Then the old tracks no longer fit: run `pcb/gen/pipeline.sh` and commit the new `pcb/robo-garage/robo-garage.ses`.
